@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" id="themeColor" content="#ffffff">
+<script>(function(){try{var t=localStorage.getItem("konkomba-tutor-theme");if(t!=="light"&&t!=="dark"&&t!=="auto")t="auto";
+var dark=t==="dark"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.dataset.theme=t;document.documentElement.dataset.effective=dark?"dark":"light";}catch(e){
+document.documentElement.dataset.theme="auto";document.documentElement.dataset.effective="light";}})();</script>
+<title>Konkomba AI Tutor — Chat in Likpakpaln or English</title>
+<meta name="description" content="Chat and learn Likpakpaln, taught by native speaker Nignantoni Nathaniel Ntefuni, with credited Bible vocabulary (©2014 Wycliffe, CC BY-NC-ND) and credited online vocabulary (Wikipedia CC BY-SA, Zosha, Terraverba). Gentle correction, no invented words.">
+<style>
+:root{
+  color-scheme:light;
+  --bg:#ffffff; --side:#faf8ff; --panel:#ffffff; --surface:#ffffff;
+  --ink:#000000; --mut:#3b2f52; --faint:#6d5f8a;
+  --line:#ddd3f5; --line-2:#b9a5e3;
+  --accent:#7c3aed; --accent-soft:#ede9fe;
+  --user:#ede9fe; --hover:#f3efff; --active:#e9e2ff; --soft:#faf8ff;
+  --btn-bg:#7c3aed; --btn-ink:#ffffff; --btn-hover:#6d28d9;
+  --shadow:0 2px 12px rgba(124,58,237,.12);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+:root[data-effective="dark"]{
+  color-scheme:dark;
+  --bg:#000000; --side:#0a0614; --panel:#000000; --surface:#120a24;
+  --ink:#ffffff; --mut:#ddd3f5; --faint:#b9a5e3;
+  --line:#2e1a52; --line-2:#5b3a9e;
+  --accent:#a78bfa; --accent-soft:#2e1a52;
+  --user:#4c1d95; --hover:#1c1038; --active:#2e1a52; --soft:#120a24;
+  --btn-bg:#7c3aed; --btn-ink:#ffffff; --btn-hover:#8b5cf6;
+  --shadow:0 2px 12px rgba(124,58,237,.35);
+}
+@media (prefers-color-scheme:dark){
+  :root[data-theme="auto"]:not([data-effective]){
+    color-scheme:dark;
+    --bg:#000000; --side:#0a0614; --panel:#000000; --surface:#120a24;
+    --ink:#ffffff; --mut:#ddd3f5; --faint:#b9a5e3;
+    --line:#2e1a52; --line-2:#5b3a9e;
+    --accent:#a78bfa; --accent-soft:#2e1a52;
+    --user:#4c1d95; --hover:#1c1038; --active:#2e1a52; --soft:#120a24;
+    --btn-bg:#7c3aed; --btn-ink:#ffffff; --btn-hover:#8b5cf6;
+    --shadow:0 2px 12px rgba(124,58,237,.35);
+  }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{transition:background-color .2s,color .2s;margin:0;font-family:var(--sans);color:var(--ink);background:var(--bg);font-size:16.5px;line-height:1.6;font-weight:550;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg{display:block}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:264px 1fr;height:100dvh}
+
+/* Sidebar */
+aside{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 16px;gap:20px;overflow-y:auto}
+.brand .k{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800}
+.brand h1{font-size:19px;font-weight:800;margin:6px 0 6px;letter-spacing:-.01em}
+.brand p{font-size:14px;font-weight:550;color:var(--mut);line-height:1.55;margin:0}
+.newchat{display:flex;align-items:center;gap:8px;background:var(--btn-bg);border:1px solid var(--btn-bg);color:var(--btn-ink);
+  font-weight:700;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:14px}
+.newchat:hover{background:var(--btn-hover)}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+nav.tabs button{display:flex;align-items:center;gap:10px;background:transparent;border:0;color:var(--mut);text-align:left;
+  padding:8px 10px;border-radius:8px;cursor:pointer;font-size:15px;font-weight:600}
+nav.tabs button svg{color:var(--faint);flex:none}
+nav.tabs button:hover{background:var(--hover)}
+nav.tabs button.on{background:var(--active);color:var(--accent);font-weight:800}
+nav.tabs button.on svg{color:var(--accent)}
+.hist h3{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:800;margin:0 0 8px}
+#history{display:flex;flex-direction:column;gap:2px}
+#history button{background:transparent;border:0;text-align:left;padding:7px 10px;border-radius:8px;cursor:pointer;
+  font-size:14px;font-weight:550;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#history button:hover{background:var(--hover);color:var(--ink)}
+.sidefoot{font-weight:550;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--mut);line-height:1.6}
+
+/* Main */
+main{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--bg)}
+.topbar{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-bottom:1px solid var(--line);flex:none}
+.topbar .title{font-size:17px;font-weight:800}
+.topbar .sub{font-size:13px;font-weight:600;color:var(--mut)}
+.topbar .sp{flex:1}
+.status{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mut)}
+.status .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.pill{background:var(--surface);border:1px solid var(--line-2);color:var(--mut);padding:6px 14px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:700}
+.pill:hover{border-color:var(--accent);color:var(--accent)}
+.pill.on{background:var(--btn-bg);border-color:var(--btn-bg);color:var(--btn-ink)}
+.themeToggle{display:flex;align-items:center;gap:2px;border:1px solid var(--line-2);border-radius:999px;padding:3px;background:var(--surface);flex:none}
+.themeToggle button{width:34px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--faint);cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}
+.themeToggle button:hover{color:var(--ink);background:var(--hover)}
+.themeToggle button.on{background:var(--btn-bg);color:var(--btn-ink)}
+.mtabs{display:none}
+.view{display:none;flex:1;min-height:0}
+.view.on{display:flex;flex-direction:column}
+.col{max-width:760px;margin:0 auto;padding:0 20px;width:100%}
+
+/* Chat */
+#scroll{flex:1;overflow-y:auto;min-height:0}
+#thread{padding-top:32px;padding-bottom:24px}
+.row{display:flex;margin:0 0 28px}
+.row .av{display:none}
+.row.me{justify-content:flex-end}
+.bubble{white-space:pre-wrap;word-break:break-word;font-size:16.5px;font-weight:550;line-height:1.65;max-width:100%}
+.row.me .bubble{background:var(--user);border:1px solid var(--line);border-radius:18px;padding:10px 16px;max-width:78%}
+.row.ai .bubble{padding:2px 0}
+.bubble b{font-weight:800}
+.gloss{color:var(--mut)}
+.fix{display:block;background:var(--soft);border:1px solid var(--line);border-left:2px solid var(--accent);
+  border-radius:6px;padding:12px 14px;margin:8px 0}
+.speak{font-weight:700;margin-top:10px;background:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;
+  font-size:13px;color:var(--mut);cursor:pointer}
+.speak:hover{color:var(--accent);border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-weight:700;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px;cursor:pointer;color:var(--mut)}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+.typing{font-weight:600;color:var(--faint);font-size:14px;margin:0 0 28px}
+
+/* Empty state */
+.hero{padding:48px 0 8px}
+.hero .eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-bottom:12px}
+.hero h2{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:0 0 12px}
+.hero p{color:var(--mut);font-size:16.5px;font-weight:550;line-height:1.65;margin:0 0 32px;max-width:600px}
+.cards{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.cardbtn{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;background:var(--surface);border:0;
+  border-bottom:1px solid var(--line);padding:14px 16px;cursor:pointer;text-align:left;font-size:15px;font-weight:600}
+.cardbtn:last-child{border-bottom:0}
+.cardbtn:hover{background:var(--soft)}
+.cardbtn b{font-weight:800}
+.cardbtn span{color:var(--mut);font-size:14px;font-weight:600;text-align:right;flex:none}
+
+/* Composer */
+.composer{flex:none;padding:12px 0 calc(14px + env(safe-area-inset-bottom))}
+.composer form{display:flex;align-items:flex-end;gap:6px;border:1px solid var(--line-2);border-radius:16px;
+  padding:8px;background:var(--surface);box-shadow:var(--shadow)}
+.composer form:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+#input{flex:1;border:0;resize:none;font-family:inherit;font-size:16.5px;font-weight:600;line-height:1.5;padding:7px 8px;
+  max-height:120px;background:transparent;color:var(--ink)}
+#input:focus{outline:none}
+#input::placeholder{color:var(--faint);font-weight:600}
+.iconbtn{flex:none;width:36px;height:36px;border-radius:50%;border:0;background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;color:var(--faint)}
+.iconbtn:hover{background:var(--user);color:var(--ink)}
+.iconbtn:disabled{opacity:.35;cursor:default;background:transparent}
+.iconbtn.send{background:var(--btn-bg);color:var(--btn-ink)}
+.iconbtn.send:hover{background:var(--btn-hover);color:var(--btn-ink)}
+.voiceStatus{display:none;text-align:center;font-weight:700;font-size:14px;line-height:1.5;
+  margin:0 0 10px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--soft);color:var(--ink)}
+.voiceStatus.show{display:block}
+.voiceStatus.error{border-color:var(--line-2);color:var(--ink)}
+.iconbtn.listening{background:var(--btn-bg);color:var(--btn-ink);
+  box-shadow:0 0 0 4px var(--accent-soft),0 0 0 6px var(--accent)}
+.speak.speaking{background:var(--btn-bg);color:var(--btn-ink);border-color:var(--btn-bg)}
+.note{text-align:center;color:var(--faint);font-weight:600;font-size:13px;margin:10px 0 0;line-height:1.5}
+
+/* Panels: dictionary / flashcards / quiz */
+.panel{flex:1;overflow-y:auto;padding:32px 0 48px}
+.panel h2{font-size:24px;font-weight:800;letter-spacing:-.01em;margin:0 0 6px}
+.panel .lede{color:var(--mut);font-size:15px;font-weight:550;margin:0 0 24px}
+.search{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:10px 14px;font-size:15px;font-weight:600;
+  font-family:inherit;margin-bottom:16px;color:var(--ink);background:var(--surface)}
+.search::placeholder{color:var(--faint)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tile{background:var(--surface);border:0;border-bottom:1px solid var(--line);padding:14px 16px;text-align:left;cursor:pointer}
+.tile:nth-child(odd){border-right:1px solid var(--line)}
+.tile:hover{background:var(--soft)}
+.tile b{display:block;font-size:15px;font-weight:800}
+.tile span{display:block;font-size:14px;font-weight:550;color:var(--mut);margin-top:2px}
+.panel footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;font-weight:550;color:var(--mut);line-height:1.65}
+.bigcard{border:1px solid var(--line);border-radius:12px;padding:40px 28px;text-align:center}
+.fc-cat{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);font-weight:800;margin-bottom:16px}
+.bigcard .word{font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1.3}
+.bigcard .mean{color:var(--mut);font-size:16px;font-weight:600;margin:14px 0 28px;min-height:24px}
+.bigcard .bar{justify-content:center;margin:0}
+#qWord{font-size:22px}
+#qOpts{margin:28px 0 8px}
+#qScore{margin:8px 0 20px}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  aside{display:none}
+  .topbar{padding:0 16px}
+  .topbar .sub{display:none}
+  .status{display:none}
+  .topbar{gap:8px}
+  .mtabs{display:flex;gap:4px;padding:10px 16px 0;flex:none;overflow-x:auto}
+  .mtabs button{background:transparent;border:0;border-bottom:2px solid transparent;padding:8px 10px;
+    font-size:15px;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap}
+  .mtabs button.on{color:var(--accent);font-weight:800;border-bottom-color:var(--accent)}
+  .col{padding:0 16px}
+  #thread{padding-top:20px}
+  .hero{padding-top:24px}
+  .hero h2{font-size:27px}
+  .row.me .bubble{max-width:88%}
+  .grid{grid-template-columns:1fr}
+  .tile:nth-child(odd){border-right:0}
+  .panel{padding-top:20px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="app">
+<aside>
+ <div class="brand"><div class="k">Spibody Digitalz Hub</div>
+ <h1>Konkomba AI Tutor</h1>
+ <p>Chat in Likpakpaln or English. Mistakes in Konkomba are corrected gently, using only taught words.</p></div>
+ <button class="newchat" id="newChat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> New chat</button>
+ <nav class="tabs" id="sideTabs">
+  <button data-view="chat" class="on"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Chat</button>
+  <button data-view="dict"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg> Dictionary</button>
+  <button data-view="flash"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 6V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg> Flashcards</button>
+  <button data-view="quiz"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg> Quiz</button>
+ </nav>
+ <div class="hist"><h3>Your messages</h3><div id="history"></div></div>
+ <div class="sidefoot">Words taught by native speaker Nignantoni Nathaniel Ntefuni, Juashei, Bimbilla. Bible vocabulary © 2014 Wycliffe, CC BY-NC-ND. Online words credited to Wikipedia (CC BY-SA), Zosha and Terraverba, marked Online. This tutor never invents Likpakpaln.</div>
+</aside>
+<main>
+ <div class="topbar"><div><div class="title">Konkomba AI Tutor</div>
+ <div class="sub">Likpakpaln / English, with gentle correction</div></div><div class="sp"></div>
+ <div class="status"><span class="dot"></span>232 words</div>
+ <div class="themeToggle" id="themeToggle" role="group" aria-label="Theme">
+ <button type="button" data-theme-choice="light" title="Light theme" aria-label="Light theme" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></button>
+ <button type="button" data-theme-choice="dark" title="Dark theme" aria-label="Dark theme" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+ <button type="button" data-theme-choice="auto" title="Auto theme (match device)" aria-label="Auto theme, match device" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none"/></svg></button>
+</div>
+ <button class="pill on" id="voiceOut" aria-pressed="true">Voice on</button></div>
+ <div class="mtabs" id="mTabs">
+  <button data-view="chat" class="on">Chat</button><button data-view="dict">Dictionary</button>
+  <button data-view="flash">Flashcards</button><button data-view="quiz">Quiz</button>
+ </div>
+
+ <section class="view on" id="view-chat">
+  <div id="scroll"><div class="col" id="thread"></div></div>
+  <div class="composer"><div class="col">
+   <p class="voiceStatus" id="voiceStatus" role="status" aria-live="polite"></p>
+   <form id="form">
+    <button type="button" class="iconbtn" id="mic" title="Tap to talk" aria-label="Tap to talk" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 19v3"/></svg></button>
+    <textarea id="input" rows="1" autocomplete="off" placeholder="Message in Konkomba or English"></textarea>
+    <button class="iconbtn send" type="submit" title="Send" aria-label="Send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+   </form></div>
+   <p class="note" id="voiceNote">Tap the microphone and allow permission to talk. Tap Listen on any reply to hear it. Likpakpaln pronunciation is approximate.</p>
+  </div>
+ </section>
+
+ <section class="view" id="view-dict"><div class="panel"><div class="col">
+  <h2>Dictionary</h2><p class="lede">232 entries: 163 taught by a native speaker, 31 from the Bible, 38 from credited online sources. Select a word to practise it in chat.</p>
+  <input class="search" id="search" type="text" placeholder="Search Likpakpaln or English">
+  <div class="bar" id="cats"></div><div class="grid" id="grid"></div>
+  <footer>Taught words: Nignantoni Nathaniel Ntefuni. Bible entries: short vocabulary and phrases from the Likpakpaln (Konkomba) Bible, <i>Uwumbɔr aagbaŋ</i>, © 2014 Wycliffe Bible Translators, Inc., CC BY-NC-ND. Noncommercial learning only; no large Bible text is included. Online entries (marked Online): Wikipedia “Konkomba language”, CC BY-SA; Zosha Likpakpaanl school vocabulary; Terraverba Konkomba word list. Taught words remain the main authority.</footer>
+ </div></div></section>
+
+ <section class="view" id="view-flash"><div class="panel"><div class="col">
+  <h2>Flashcards</h2><p class="lede">Recall the meaning, then reveal it.</p>
+  <div class="bigcard">
+  <div class="fc-cat" id="fcCat"></div>
+  <div class="word" id="fcWord"></div><div class="mean" id="fcMean">Select Reveal</div>
+  <div class="bar"><button class="pill" id="reveal">Reveal</button>
+  <button class="pill" id="next">Next</button><button class="pill" id="fcSpeak">Listen</button></div>
+  </div></div></div></section>
+
+ <section class="view" id="view-quiz"><div class="panel"><div class="col">
+  <h2>Quiz</h2><p class="lede">Choose the correct meaning.</p>
+  <div class="bigcard">
+  <div class="word" id="qWord"></div>
+  <div class="bar" id="qOpts"></div>
+  <p class="note" id="qScore"></p><button class="pill" id="qNext">New question</button>
+  </div></div></div></section>
+</main></div>
+<script>
+const D=[
+ // greetings [likpakpaln, english, cat, note]
+ ["Adoon / Ndoo pua","Good morning","Greetings",""],["Ani Nwiin","Good afternoon","Greetings",""],
+ ["Kijook pua / Ani Kijook","Good evening","Greetings",""],["Ngen baa?","Are you fine? / Is there sleep?","Greetings","Ngen = sleep"],
+ ["Ngen","sleep","Greetings",""],["Ngen jo mi","I am feeling sleepy","Greetings",""],
+ ["Lafe bi","There is health / I am fine","Greetings","Reply to a greeting"],
+ ["Ngen bi","I'm fine","Greetings","Variant reply to a greeting, alongside Lafe bi"],
+ ["Ngem bi","I'm fine","Greetings","Variant reply to a greeting, alongside Lafe bi"],
+ ["A puaa?","Are you fine? / Are you okay?","Greetings",""],
+ ["Ni bi men / Awuin bi men","How are you?","Greetings","Awuin = your body (A-wu-in). Literally: how is your body?"],
+ ["Awuin","your body","Greetings","Pronounced A-wu-in"],
+ ["Ani Litunl","Thank you","Greetings","Pronounced li-tu-nl"],
+ ["Ani Nsen","Welcome","Greetings",""],["Uwumbor Ncheen si","Goodbye","Greetings","Literally: May God accompany you"],
+ ["Ngangn si","Please","Greetings","Pronounced n-gan-gn si"],
+ ["Gafrra / Gafara","Sorry","Greetings","Pronunciation varies among Konkombas"],
+ ["mm / ehn (sound)","Yes","Greetings","A sound, not a written word"],
+ ["nn nn (sound) / Debii","No","Greetings","A sound; Debii adopted from Twi"],
+ ["Uwumbor","God","Greetings",""],
+ // family
+ ["N-nah","my mother","Family",""],["Anah","your mother","Family",""],["Ntii","my father","Family",""],["Atii","your father","Family",""],
+ ["Nbeel / Nbel","my brother","Family",""],["Abel","your brother","Family",""],
+ ["N-ninpken","my sister","Family",""],["Aninkpen","your sister","Family",""],
+ ["Uja / Uninja","man","Family",""],["Upii / Uninpu","woman","Family",""],
+ ["N-yaja","my grandfather","Family",""],["Yaja","grandfather","Family",""],["Ayaja","your grandpa","Family",""],
+ ["N-yah","my grandmother","Family",""],["Ayah","your grandma","Family",""],
+ ["Ubu","child / kid","Family",""],["Njo / Njua","my friend","Family",""],["Ajua","your friend","Family",""],["Jo / Jua","friend","Family",""],
+ // numbers
+ ["nbaa","1","Numbers",""],["nle","2","Numbers",""],["ntaa","3","Numbers",""],["n-naa","4","Numbers",""],["ngmoo","5","Numbers",""],
+ ["nluu","6","Numbers",""],["nluil","7","Numbers",""],["n-niin","8","Numbers",""],["nwe","9","Numbers",""],["kipik / kipuik","10","Numbers",""],
+ ["kipuik ni ubaa","11","Numbers",""],["kipuik ni bile","12","Numbers",""],["kipuik ni bitaa","13","Numbers",""],
+ ["kipuik ni binaa","14","Numbers",""],["kipuik ni bigmo","15","Numbers",""],["kipuik ni bilu","16","Numbers",""],
+ ["kipuik ni beluil","17","Numbers",""],["kipuik ni biniin","18","Numbers",""],["kipuik ni biwe","19","Numbers",""],["nmonlku","20","Numbers",""],
+ // school
+ ["Sikuul","school","School",""],["Sikuul abinbim","school life","School",""],["Nbinbim","life","School",""],
+ ["Ngben","book","School",""],["Uwonmol / Umomok","teacher","School",""],["Usikuulbu","student","School",""],
+ ["Bem / Bei","learn","School",""],["Kanl / Ken / Kam","read","School",""],["Gman / Gmam","write","School",""],
+ ["Lidichanl","house","School",""],["Tijir","food","School",""],["N-nyin / N-nyuin","water","School",""],
+ // sentences
+ ["Nla si / Ngee si / N-neen si","I love you","Sentences",""],
+ ["Bi yin si mein / men / main","What is your name?","Sentences",""],
+ ["Bi yin mi kee Nathaniel / Mayinbil nsen Nathaniel","My name is Nathaniel","Sentences",""],
+ ["Achala bu?","Where are you going?","Sentences",""],["Ncha sikuul a","I am going to school","Sentences",""],
+ ["Uwumbor nbin abu / apu","God bless you","Sentences",""],["Uwumbor bin","God has blessed","Sentences",""],
+ ["Yesu a marwin","Merry Christmas","Sentences",""],
+ // notebook batch 2026-12-25 (handwritten pages taught by Nignantoni)
+ ["Usapuan","Lady","People",""],["Usen usapuan","She is a lady","Sentences",""],
+ ["Nla si pam","I love you so much","Sentences",""],["Amu la maa?","Do you love me too?","Sentences",""],
+ ["Ncha church asori","I am going to church","Sentences",""],
+ ["Nwiin","day","Daily Life",""],["Iwiin","days","Daily Life",""],
+ ["Udin","enemy","People",""],["Kiwankuk","animal","Animals",""],
+ ["Timovnawen","Something coming from bush","Daily Life",""],
+ ["Ndaan","drink","Daily Life",""],
+ ["Ugno","Goat","Animals",""],["Upi","Sheep","Animals",""],
+ ["Una","Cow","Animals",""],["Ugber","Pig","Animals",""],
+ ["Nweja","uncle (mother's brother)","Family",""],["Ntowa","uncle (father's brother)","Family",""],
+ ["Nnawa","Aunty (mother's sister)","Family",""],["Npuv","Aunty (father's sister)","Family",""],
+ ["A la kpu","You will die","Sentences",""],["Ujov","Fowl","Animals",""],
+ ["Unayuk","Thief","People",""],["Udagov","Prostitute","People",""],
+ ["Uwanmer","beggar","People",""],["Udidiv","follower","People",""],["Ufanyur","Smoker","People",""],
+ ["Lichakiti gen","go and sleep","Sentences",""],
+ ["Tibunbun","Sickness","Daily Life",""],["Nbuin","I am sick","Sentences",""],
+ ["Nimo","It's sweet / it's fine","Daily Life",""],["Nimo pam","It is very sweet","Sentences",""],
+ ["Apuv","You are old","Sentences",""],["A boin","You are dirty","Sentences",""],
+ ["Nibonbon","black","Colours",""],["Nimanman","red","Colours",""],
+ ["Nikusoon","green","Colours",""],["Ndiyuin","yellow","Colours",""],
+ ["Nkuk","100 / hundred","Numbers",""],["Lichur","thousand","Numbers",""],
+ ["Bisaa","food","Daily Life",""],["Ji Tijir","eat food","Daily Life",""],
+ ["Nmuanor nmuen","Happiness","Daily Life",""],["Apoppin","Peace","Daily Life",""],
+ ["Tijikar","food","Daily Life",""],["Tiyikpir","hair","Daily Life",""],
+ ["Ujikpicher","Barber","People",""],
+ // taught batch 2026-12-25 (work + fowl)
+ ["Litunl","work","Daily Life","Ani Litunl = thank you"],
+ ["Ukosal","Hen","Animals","Female fowl"],
+ ["Ukoja","He-cock (rooster)","Animals","Male fowl"],
+ ["Ukulo","fowl / chicken (general name for all)","Animals","General name for all fowl"],
+ ["Ukoninkpel","Chicken","Animals",""],
+ ["Nban ke n-yor si uninpu","I want to marry you as my wife","Sentences",""],
+ ["Nban ke n-yor si upii","I want to marry you as my wife","Sentences","Variant of: Nban ke n-yor si uninpu"],
+ ["Likul","hoe","Daily Life","Taught variant; online spelling: Likuul"],
+ ["Unyi","crocodile","Animals",""],
+ ["Utakpaja","lizard","Animals",""],
+ ["Npuan","strength","Daily Life",""],
+ ["Ala mala chala?","Where are you in hurry to?","Sentences",""],
+ ["Mala","fast / hurry","Daily Life",""],
+ ["Gna mala","hurry up / be fast","Daily Life",""],
+ ["Lichinl","yard","Daily Life",""],
+ ["Lininbasanl","Mercy","Daily Life",""],
+ ["Ndindan","my Lord","Bible","Taught by Nignantoni"],
+ ["Ubua","dog","Animals","Taught; online word: Kiboko"],
+ ["Ubonyindan","someone who likes talking about people's matter","People",""],
+ ["Chapin","forgiveness","Daily Life",""],
+ ["Chapin mi","forgive me","Sentences",""],
+ ["Ayil kaa gnen","you aren't lucky","Sentences",""],
+ ["Ukpi","someone died","Sentences",""],
+ ["Unyaan","good one","Daily Life",""],
+ ["Tiwanyan","good thing","Daily Life",""],
+ ["Tibonyan","good matter / good talk","Daily Life","Also a person's name"],
+ ["Asun a?","Have you forgotten?","Sentences",""],
+ ["Dicha","forget","Daily Life",""],
+ ["Dilii","leave it","Daily Life",""],
+ ["Licha","leave","Daily Life",""],
+ ["Nchal","my husband","Family",""],
+ ["Ntakpopuan","motivation","Daily Life",""],
+ ["Ngna baa?","What did I do?","Sentences",""],
+ ["Ngna men","what do I do","Sentences",""],
+ ["Lisibil","insult","Daily Life",""],
+ ["Limobunl","word","Daily Life",""],
+ ["Nyun","time","Daily Life",""],
+ ["Uwumbor Atuun","God's Angel","Bible","Taught by Nignantoni"],
+ // Online vocabulary — source="Online", added 2026-12-25 with user authorisation.
+ // Credits: Wikipedia "Konkomba language" (CC BY-SA), Zosha Likpakpaanl school
+ // vocabulary, Terraverba Konkomba word list. Taught words remain main authority.
+ ["Linuul","yam","Daily Life","Source: Wikipedia","Online"],
+ ["Chapiln","forgive","Daily Life","Source: Wikipedia","Online"],
+ ["Da","buy","Daily Life","Source: Wikipedia","Online"],
+ ["Kpe","add","Daily Life","Source: Wikipedia","Online"],
+ ["Falaa","suffering","Daily Life","Source: Wikipedia","Online"],
+ ["Gaa","take","Daily Life","Source: Wikipedia","Online"],
+ ["Gbi","dig","Daily Life","Source: Wikipedia","Online"],
+ ["Haali","even","Daily Life","Source: Wikipedia","Online"],
+ ["Ipii","sheep (plural)","Animals","Plural; taught singular: Upi. Source: Wikipedia","Online"],
+ ["Kijuk","knife","Daily Life","Source: Wikipedia","Online"],
+ ["Kiyiik","calabash","Daily Life","Source: Wikipedia","Online"],
+ ["Lafee","health","Daily Life","Source: Wikipedia","Online"],
+ ["Limual","river","Nature","Source: Wikipedia","Online"],
+ ["Ngaan / Ŋaan","cook / boil","Daily Life","Source: Wikipedia","Online"],
+ ["Lijol","mountain / plateau / highland","Nature","Source: Wikipedia","Online"],
+ ["Mok / Mɔk","show / teach","School","Source: Wikipedia","Online"],
+ ["Ipaar","benefit / profit","Daily Life","Source: Wikipedia","Online"],
+ ["Kisaak","farm","Daily Life","Source: Wikipedia","Online"],
+ ["Litakpaal","stone / rock","Nature","Source: Wikipedia","Online"],
+ ["Likuul","hoe","Daily Life","Source: Wikipedia","Online"],
+ ["Liyimbil","name","Daily Life","Source: Wikipedia","Online"],
+ ["Nlan","song","Daily Life","Source: Wikipedia","Online"],
+ ["Busu","tree","Nature","Source: Wikipedia","Online"],
+ ["Nyaan","salt","Daily Life","Source: Wikipedia","Online"],
+ ["Unil","person","People","Source: Terraverba","Online"],
+ ["Dinimbil","eye","Body","Source: Terraverba","Online"],
+ ["Ditafal","ear","Body","Source: Terraverba","Online"],
+ ["Dimonfal","nose","Body","Source: Terraverba","Online"],
+ ["Dilimbil","tongue","Body","Source: Terraverba","Online"],
+ ["Fatiku","blood","Body","Source: Terraverba","Online"],
+ ["Dikpabil","bone","Body","Source: Terraverba","Online"],
+ ["Kiboko","dog","Animals","Source: Terraverba","Online"],
+ ["Ujom","fish","Animals","Source: Terraverba","Online"],
+ ["Ubopɔɔn","baby","People","Source: Zosha","Online"],
+ ["Ubijabo","boy","People","Source: Zosha","Online"],
+ ["Upiibo","girl","People","Source: Zosha","Online"],
+ ["Saafii","key","Daily Life","Source: Zosha","Online"],
+ ["Ji / Jin","to eat","Daily Life","Taught phrase: Ji Tijir = eat food. Source: Zosha","Online"],
+ // Bible vocabulary/short phrases — source="Bible", Likpakpaln Bible ©2014 Wycliffe, CC BY-NC-ND.
+ // Glosses only where supported by parallel Bible passages / known names; no invented Likpakpaln.
+ ["Uwumbɔr","God (Bible spelling)","Bible","Bible spelling; taught form: Uwumbor","Bible"],
+ ["Yesu","Jesus","Bible","Confirmed by Nignantoni","Bible"],["Kristo","Christ","Bible","","Bible"],
+ ["Yesu Kristo","Jesus Christ","Bible","","Bible"],
+ ["Uwumbɔr aagbaŋ","God's book / the Bible","Bible","Title of the Likpakpaln Bible","Bible"],
+ ["Kigbaŋ","book","Bible","","Bible"],["Binib","people","Bible","","Bible"],
+ ["Dulnyaa","world / earth","Bible","","Bible"],["Paacham","heaven","Bible","","Bible"],
+ ["Uwumbɔr aanaan","God's kingdom","Bible","","Bible"],
+ ["Tibɔnyaan","good news","Bible","","Bible"],
+ ["Mpɔɔn","power / strength","Bible","","Bible"],
+ ["Waadidiliib","his disciples","Bible","","Bible"],
+ ["Kinipaak","crowd","Bible","","Bible"],
+ ["Matiu","Matthew","Bible","Bible book name","Bible"],["Mak","Mark","Bible","Bible book name","Bible"],
+ ["Luk","Luke","Bible","Bible book name","Bible"],["Jɔnn","John","Bible","Bible name","Bible"],
+ ["Piita","Peter","Bible","","Bible"],["Pɔɔl","Paul","Bible","","Bible"],
+ ["Mari","Mary","Bible","","Bible"],["Josef","Joseph","Bible","","Bible"],
+ ["Jerusalem","Jerusalem","Bible","","Bible"],["Galilee","Galilee","Bible","","Bible"],
+ ["Babiloŋ","Babylon","Bible","","Bible"],
+ // Short Bible sentences (Lord's Prayer, Luke 11:2-4 parallel)
+ ["Tite Uwumbɔr","Our Father (God)","Bible","Lord's Prayer","Bible"],
+ ["cha saanaan dan","Thy kingdom come","Bible","Lord's Prayer","Bible"],
+ ["Tiin timi din aawiin aajikaar","Give us today our daily bread","Bible","Lord's Prayer","Bible"],
+ ["Cha timi aatunwanbir pinn timi","Forgive us our sins","Bible","Lord's Prayer","Bible"],
+ ["Taa cha ti kan ntɔŋ","Lead us not into temptation","Bible","Lord's Prayer","Bible"],
+ ["Uwumbɔr aanyoor bi bi pu","God's blessing is on them","Bible","Beatitudes (Matthew 5)","Bible"]
+];
+// ---------- Konkomba AI Tutor engine ----------
+// Bilingual conversation + gentle correction over the taught/Bible dictionary.
+// Rule: never invent Likpakpaln beyond D. Unknown words are refused honestly.
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const norm=s=>String(s).toLowerCase().replace(/[?.!,;:"“”'’]/g,"").replace(/\s+/g," ").trim();
+const compact=s=>norm(s).replace(/[\s\-]/g,"").replace(/ɔ/g,"o").replace(/ŋ/g,"ng");
+const variants=s=>String(s).split("/").map(x=>x.trim()).filter(Boolean);
+const firstVar=s=>variants(s)[0].replace(/\s*\(sound\)/,"");
+// expanded variant index
+const V=[]; // {text, entry, lang}
+D.forEach(e=>{variants(e[0]).forEach(v=>V.push({text:v.replace(/\s*\(sound\)/,""),entry:e,lang:"li"}));
+ variants(e[1]).forEach(v=>V.push({text:v,entry:e,lang:"en"}));});
+const byNorm=(q,lang)=>V.filter(v=>(!lang||v.lang===lang)&&norm(v.text)===q);
+const entryFor=(en)=>D.find(e=>norm(e[1])===norm(en));
+function lev(a,b){const m=a.length,n=b.length;if(!m)return n;if(!n)return m;
+ let prev=[...Array(n+1).keys()];
+ for(let i=1;i<=m;i++){let cur=[i];for(let j=1;j<=n;j++)
+  cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur;}
+ return prev[n];}
+const EN_COMMON=new Set(("the a an and or is are am i you he she we they my your his her our me him them this that what where when how who why can could do does did will would please thanks thank hello hi hey yes no ok okay good morning afternoon evening night fine well name school book water food house mother father brother sister friend child man woman god jesus love going go come teach learn read write number merry christmas sorry welcome goodbye").split(" "));
+// closest known Likpakpaln (phrase or single word inside a phrase) for correction/suggestion
+function closestLi(raw){
+ const q=compact(raw); if(q.length<3)return [];
+ const seen=new Map();
+ V.filter(v=>v.lang==="li").forEach(v=>{
+  const cands=[v.text,...v.text.split(/\s+/)];
+  cands.forEach(c=>{const cc=compact(c); if(cc.length<3)return;
+   const d=lev(q,cc), sim=1-d/Math.max(q.length,cc.length);
+   const key=norm(v.text)+"|"+norm(c);
+   if(!seen.has(key)||seen.get(key).d>d)seen.set(key,{cand:c,full:v.text,entry:v.entry,d,sim});});});
+ return [...seen.values()].sort((a,b)=>a.d-b.d||b.sim-a.sim);
+}
+function correction(raw){
+ const q=norm(raw);
+ if(byNorm(q,"li").length||byNorm(q,"en").length)return null;
+ const toks=q.split(" ");
+ if(toks.length===1&&EN_COMMON.has(toks[0]))return null;
+ const c=closestLi(raw)[0]; if(!c)return null;
+ const len=compact(raw).length;
+ const ok=(c.d===1&&len>=3)||(c.d===2&&len>=7&&c.sim>=0.7)||c.sim>=0.82;
+ if(c.d===0)return norm(raw)===norm(c.cand)?null:c;
+ if(!ok)return null;
+ return c;
+}
+function findEntries(raw){
+ const q=norm(raw);
+ const num=q.match(/(?:number\s*)?(\d{1,2})$/);
+ let hits=[...new Set([...byNorm(q,"li"),...byNorm(q,"en")].map(v=>v.entry))];
+ if(!hits.length&&num)hits=D.filter(e=>e[2]==="Numbers"&&e[1]===String(+num[1]));
+ if(!hits.length&&q.length>=3){const wb=new RegExp("\\b"+q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"\\b");
+  hits=D.filter(e=>wb.test(norm(e[0]))||wb.test(norm(e[1])));}
+ if(!hits.length&&q.length>=4)hits=D.filter(e=>norm(e[0]).includes(q)||norm(e[1]).includes(q));
+ return hits.slice(0,4);
+}
+const badge=e=>e[4]==="Bible"?" · Bible":e[4]==="Online"?" · Online":"";
+const gloss=e=>`<span class="gloss">${esc(e[1])}${badge(e)}${e[3]?" · "+esc(e[3]):""}</span>`;
+const say=(li,en,extra,chips)=>({h:`<b>${esc(li)}</b>${en?`\n<span class="gloss">${esc(en)}</span>`:""}${extra?"\n"+extra:""}`,s:firstVar(li),chips:chips||[]});
+let state={awaitingName:false,lastCat:null,name:null,turns:0,lesson:null,quiz:null,awaitingCorrection:false,score:0,asked:0};
+const CH={greet:["Ni bi men","Ani Litunl","Bi yin si mein?","Achala bu?"],
+ en:["How are you?","Thank you","What is your name?","Teach me numbers"],
+ more:["Teach me greetings","Teach me family","Teach me numbers","Merry Christmas"]};
+function teach(cat){
+ const list=D.filter(e=>e[2]===cat).slice(0,10);
+ return {h:`<b>${cat}</b> — select a word to practise it:\n`+list.map(e=>`<b>${esc(firstVar(e[0]))}</b> — ${esc(e[1])}`).join("\n"),
+  s:firstVar(list[0][0]),chips:list.slice(0,4).map(e=>firstVar(e[0]))};
+}
+function replyCore(rawInput){
+ const raw=String(rawInput).trim(), q=norm(raw);
+ if(!raw)return null;
+ // --- context: user answering "what is your name?" ---
+ if(state.awaitingName){state.awaitingName=false;
+  const name=raw.replace(/^(my name is|i am|i'm|bi yin mi kee|mayinbil nsen)\s+/i,"").trim();
+  if(name&&name.length<=30)return say("Ani Nsen, "+name+"!","Welcome, "+name+"! (Ani Nsen = welcome.)",
+   `In Likpakpaln you can say: <b>Mayinbil nsen ${esc(name)}</b> <span class="gloss">— My name is ${esc(name)} (taught pattern: Mayinbil nsen Nathaniel).</span>`,CH.greet);}
+ // --- translation requests ---
+ let m=q.match(/^(?:how do you say|how to say|say)\s+(.+?)(?:\s+in (?:konkomba|likpakpaln))?$/)
+      ||q.match(/^(.+?)\s+in (?:konkomba|likpakpaln)$/);
+ if(m){const hits=findEntries(m[1]);
+  if(hits.length)return {h:hits.map(e=>`<b>${esc(e[0])}</b>\n${gloss(e)}`).join("\n\n"),s:firstVar(hits[0][0]),chips:CH.more};}
+ m=q.match(/^(?:what does|what is|meaning of)\s+(.+?)(?:\s+mean)?$/);
+ if(m&&byNorm(norm(m[1]),"li").length){const e=byNorm(norm(m[1]),"li")[0].entry;
+  return {h:`<b>${esc(e[0])}</b>\n${gloss(e)}`,s:firstVar(e[0]),chips:CH.more};}
+ // --- teach / list requests ---
+ if(/teach|learn|show me/.test(q)){
+  if(/number|count/.test(q))return teach("Numbers");
+  if(/famil|mother|father/.test(q))return teach("Family");
+  if(/school/.test(q))return teach("School");
+  if(/bible|jesus|god/.test(q))return teach("Bible");
+  if(/greet|hello/.test(q))return teach("Greetings");
+  if(/animal|goat|cow|pig/.test(q))return teach("Animals");
+  if(/colou?r|black|red|green|yellow/.test(q))return teach("Colours");
+  if(/people|person|lady|man|woman/.test(q))return teach("People");
+  if(/daily|food|eat|drink|day/.test(q))return teach("Daily Life");
+  return {h:"I can teach you from what Nignantoni taught me. Choose one:",s:"Choose one.",chips:CH.more};}
+ // --- exact Likpakpaln conversation ---
+ const liHit=byNorm(q,"li")[0];
+ if(liHit){const e=liHit.entry, en=norm(e[1]);
+  if(en==="good morning"||en==="good afternoon"||en==="good evening")
+   return say(firstVar(e[0])+"! Ni bi men?",e[1]+"! How are you?",null,["Lafe bi","A puaa?","Ani Litunl"]);
+  if(en==="how are you"||en.startsWith("are you fine"))
+   return say("Lafe bi. Ani Litunl.","There is health — I am fine. Thank you.","<b>Awuin bi men?</b> <span class=\"gloss\">How is your body? (how are you?)</span>",["Lafe bi","Ngen jo mi","Ani Litunl"]);
+  if(en==="there is health / i am fine"||en==="im fine")
+   return say("Ani Litunl! Uwumbor bin.","Thank you! God has blessed.",null,CH.greet);
+  if(en==="thank you")return say("Ani Nsen.","You are welcome (Ani Nsen = welcome).",null,CH.greet);
+  if(en==="welcome")return say("Ani Litunl.","Thank you.",null,CH.greet);
+  if(en==="goodbye")return say("Uwumbor Ncheen si.","Goodbye — literally: May God accompany you.",null,["Adoon","Ani Litunl"]);
+  if(en==="merry christmas")return say("Yesu a marwin! Uwumbor nbin abu.","Merry Christmas! God bless you.",null,CH.greet);
+  if(en==="what is your name"){state.awaitingName=true;
+   return {h:"I am the <b>Konkomba AI Tutor</b>.\n<b>Bi yin si mein?</b>\n<span class=\"gloss\">What is your name?</span>",s:"Bi yin si mein?",chips:["My name is Nathaniel"] };}
+  if(en==="where are you going")return say("Ncha sikuul a.","I am going to school.","<b>Achala bu?</b> <span class=\"gloss\">And you — where are you going?</span>",["Ncha sikuul a","Sikuul"]);
+  if(en==="i am going to school")return say("Sikuul abinbim!","School life! Well done.",null,["Ngben","Uwonmol","Usikuulbu"]);
+  if(en==="i love you")return say("Ani Litunl.","Thank you. That is kind.",null,CH.greet);
+  if(en==="sorry")return {h:"It is okay. <b>Gafrra</b> <span class=\"gloss\">— sorry. No problem.</span>",s:"Gafrra",chips:CH.greet};
+  if(en==="i am feeling sleepy")return say("Uwumbor Ncheen si.","Goodbye — may God accompany you. Rest well.",null,["Adoon"]);
+  if(en==="god bless you"||en==="god has blessed")return say("Ani Litunl. Uwumbor bin.","Thank you. God has blessed.",null,CH.greet);
+  // any other exact word: confirm + meaning + invite
+  return {h:`<b>${esc(e[0])}</b>\n${gloss(e)}\n<span class="gloss">Correct! Ask me another, or try a full greeting.</span>`,s:firstVar(e[0]),chips:CH.greet};}
+ // --- English conversation ---
+ if(/^(hi|hello|hey|good day)$/.test(q))return say("Ani Nsen! Adoon.","Welcome! Good morning.","<b>Ni bi men?</b> <span class=\"gloss\">How are you?</span>",["Lafe bi","How are you?","Thank you"]);
+ const enHit=byNorm(q,"en")[0];
+ if(enHit){const e=enHit.entry,en=norm(e[1]);
+  if(en.startsWith("good "))return say(firstVar(e[0])+"! Ni bi men?",e[1]+"! How are you?",null,["Lafe bi","Ani Litunl"]);
+  if(en==="how are you")return say("Lafe bi. Ani Litunl.","I am fine. Thank you.","<b>Awuin bi men?</b> <span class=\"gloss\">How are you? (literally: how is your body?)</span>",["Lafe bi","I am fine"]);
+  if(en==="what is your name"){state.awaitingName=true;
+   return {h:"I am the <b>Konkomba AI Tutor</b>.\n<b>Bi yin si mein?</b>\n<span class=\"gloss\">What is your name?</span>",s:"Bi yin si mein?",chips:["My name is Nathaniel"]};}
+  if(en==="where are you going")return say("Ncha sikuul a.","I am going to school.","<b>Achala bu?</b> <span class=\"gloss\">Where are you going?</span>",["Ncha sikuul a"]);
+  if(en==="i am going to school")return say("Ncha sikuul a.","I am going to school. Well done!",null,["Sikuul","Ngben"]);
+  if(en==="thank you")return say("Ani Litunl.","Thank you — that is how you say it. You are welcome.",null,CH.en);
+  if(en==="goodbye")return say("Uwumbor Ncheen si.","Goodbye — may God accompany you.",null,CH.en);
+  if(en==="merry christmas")return say("Yesu a marwin!","Merry Christmas!",null,CH.en);
+  return {h:`<b>${esc(e[0])}</b>\n${gloss(e)}`,s:firstVar(e[0]),chips:CH.more};}
+ if(/^(i am fine|i'm fine|im fine|fine|i am well|very well)$/.test(q))
+  return say("Lafe bi.","I am fine — literally: there is health. Well said!",null,CH.greet);
+ m=raw.match(/^my name is\s+(.+)$/i);
+ if(m){const name=m[1].trim().slice(0,30);
+  return say("Ani Nsen, "+name+"!","Welcome, "+name+"!",
+   `Say it in Likpakpaln: <b>Mayinbil nsen ${esc(name)}</b> <span class="gloss">(taught pattern: Mayinbil nsen Nathaniel — my name is Nathaniel).</span>`,CH.greet);}
+ if(/i am going to school|going to school/.test(q))return say("Ncha sikuul a.","I am going to school. Well done!",null,["Sikuul","Ngben"]);
+ if(/^(yes|yeah)$/.test(q))return {h:"In Likpakpaln, yes is a sound: <b>mm / ehn</b> <span class=\"gloss\">— not a written word.</span>",s:"mm",chips:CH.en};
+ if(/^(no|nope)$/.test(q))return {h:"In Likpakpaln, no is a sound: <b>nn nn</b>. <span class=\"gloss\">People also use <b>Debii</b>, adopted from Twi.</span>",s:"Debii",chips:CH.en};
+ // --- gentle correction of near-miss Konkomba ---
+ const c=correction(raw);
+ if(c){const e=c.entry;
+  const full=norm(c.cand)!==norm(c.full);
+  return {h:`Small correction. Well tried.\n<span class="fix">You wrote: <b>${esc(raw)}</b>\nCorrect: <b>${esc(c.cand)}</b>${full?` <span class="gloss">(full phrase: ${esc(c.full)})</span>`:""}\n${gloss(e)}</span>\nTry it once more: <b>${esc(c.cand)}</b>`,
+   s:c.cand,chips:[...new Set([c.cand,...CH.greet.slice(0,3)])]};}
+ // --- dictionary search ---
+ const hits=findEntries(raw);
+ if(hits.length)return {h:hits.map(e=>`<b>${esc(e[0])}</b>\n${gloss(e)}`).join("\n\n"),s:firstVar(hits[0][0]),chips:CH.more};
+ // --- honest unknown + closest known suggestions ---
+ const near=closestLi(raw).slice(0,3);
+ return {h:"That has <b>not been taught yet</b>, so I will not invent Likpakpaln.\n<span class=\"gloss\">Try one of these known words, or ask in English: “how do you say mother?”</span>",
+  s:"That has not been taught yet.",chips:[...new Set(near.map(n=>n.cand))].concat(CH.more.slice(0,2))};
+}
+
+// ---------- real-AI behaviour layer: memory, intents, teaching, quiz ----------
+// Honest limits: conversational engine over the 232-entry taught/Bible/online dictionary.
+// It remembers context in this session, varies replies, asks follow-ups, teaches
+// step by step and quizzes in chat. It never invents Likpakpaln.
+const pick=(arr,seed)=>arr[Math.abs(seed)%arr.length];
+const who=()=>state.name?(", "+state.name):"";
+function followUp(){
+ const opts=[
+  ["Ni bi men?","How are you?",["Lafe bi","Ngen jo mi","Ani Litunl"]],
+  ["Achala bu?","Where are you going?",["Ncha sikuul a","Sikuul"]],
+  ["Bi yin si mein?","What is your name?",["My name is Nathaniel"]],
+  [null,"Shall we learn one new word together?",["Teach me step by step","Quiz me","Teach me numbers"]],
+  [null,"Try saying thank you in Konkomba.",["Ani Litunl","Ani Nsen"]]];
+ const o=pick(opts,state.turns);
+ return {extra:(o[0]?`<b>${esc(o[0])}</b> `:"")+`<span class="gloss">${esc(o[1])}</span>`,chips:o[2]};
+}
+function lessonStep(){
+ if(!state.lesson)state.lesson={cat:"Greetings",idx:0};
+ const list=D.filter(e=>e[2]===state.lesson.cat);
+ if(state.lesson.idx>=list.length){const cat=state.lesson.cat;state.lesson=null;
+  return {h:`<b>Ani Litunl${who()}!</b> <span class="gloss">You finished ${esc(cat)}. Well done.</span>\nShall I quiz you on it, or teach the next group?`,
+   s:"Ani Litunl. Well done.",chips:["Quiz me","Teach me family","Teach me numbers","Teach me school"]}; }
+ const e=list[state.lesson.idx];state.lesson.idx++;
+ return {h:`<b>Step ${state.lesson.idx} of ${list.length} — ${esc(state.lesson.cat)}</b>\n<b>${esc(e[0])}</b>\n${gloss(e)}\n<span class="gloss">Say it out loud, then tap Next. Or type it here and I will check you.</span>`,
+  s:firstVar(e[0]),chips:["Next","Quiz me","Ani Litunl"]};
+}
+function quizAsk(){
+ const pool=D.filter(e=>e[2]!=="Numbers"||+e[1]<=10);
+ const e=pool[Math.floor(Math.random()*pool.length)];
+ const others=pool.filter(x=>x!==e).sort(()=>Math.random()-.5).slice(0,2);
+ const opts=[e[1],...others.map(x=>x[1])].sort(()=>Math.random()-.5);
+ state.quiz={entry:e};state.asked++;
+ return {h:`<b>Quiz${who()}.</b> What does <b>${esc(firstVar(e[0]))}</b> mean?\n<span class="gloss">Tap an answer, or type it.</span>`,
+  s:"What does "+firstVar(e[0])+" mean?",chips:opts};
+}
+function learnWord(li,en){
+ const entry=[li,en,"Community","Taught by you in this chat","Community"];
+ D.push(entry);
+ variants(li).forEach(v=>V.push({text:v,entry,lang:"li"}));
+ variants(en).forEach(v=>V.push({text:v,entry,lang:"en"}));
+ try{const k="konkomba-user-words";const arr=JSON.parse(localStorage.getItem(k)||"[]");
+  arr.push([li,en]);localStorage.setItem(k,JSON.stringify(arr));}catch(err){}
+ return entry;
+}
+try{const saved=JSON.parse(localStorage.getItem("konkomba-user-words")||"[]");
+ saved.forEach(([li,en])=>{if(li&&en&&!byNorm(norm(li),"li").length){
+  const entry=[li,en,"Community","Taught by you in this chat","Community"];D.push(entry);
+  variants(li).forEach(v=>V.push({text:v,entry,lang:"li"}));
+  variants(en).forEach(v=>V.push({text:v,entry,lang:"en"}));}});}catch(err){}
+function reply(rawInput){
+ const raw=String(rawInput).trim(), q=norm(raw);
+ if(!raw)return null;
+ state.turns++;
+ // user teaching the AI a new word (community learning, stored on device)
+ let m=raw.match(/^teach:\s*(.+?)\s*=\s*(.+)$/i);
+ if(m){const li=m[1].trim().slice(0,60),en=m[2].trim().slice(0,80);
+  learnWord(li,en);
+  return {h:`<b>Ani Litunl${who()}!</b> I have learned it.\n<b>${esc(li)}</b>\n<span class="gloss">${esc(en)} · Community — taught by you, saved on this device.</span>\n<span class="gloss">Ask me: “how do you say ${esc(en)}?” and I will answer with your word.</span>`,
+   s:"Ani Litunl. I have learned it.",chips:["How do you say "+en+"?","Quiz me","Teach me step by step"]};}
+ // quiz answer in progress
+ if(state.quiz){
+  const e=state.quiz.entry;
+  const ok=variants(e[1]).some(v=>norm(v)===q)||norm(e[0])===q;
+  const looksAnswer=q.split(" ").length<=5&&!/^(quiz|teach|next|correct|how|what|who|where)/.test(q);
+  if(ok){state.quiz=null;state.score++;
+   return {h:`<b>Correct${who()}!</b> <b>${esc(e[0])}</b> <span class="gloss">— ${esc(e[1])}. Score: ${state.score} of ${state.asked}.</span>\nShall we continue?`,
+    s:"Correct. "+firstVar(e[0]),chips:["Quiz me","Teach me step by step","Ani Litunl"]};}
+  if(looksAnswer){state.quiz=null;
+   return {h:`Not quite — well tried.\n<span class="fix"><b>${esc(e[0])}</b> means <b>${esc(e[1])}</b>.</span>\n<span class="gloss">Say it once: ${esc(firstVar(e[0]))}. Score: ${state.score} of ${state.asked}.</span>`,
+    s:firstVar(e[0]),chips:[firstVar(e[0]),"Quiz me","Teach me step by step"]}; }
+  state.quiz=null;
+ }
+ // correction mode
+ if(/^(correct me|check my konkomba|check me|correct my konkomba)$/.test(q)){
+  state.awaitingCorrection=true;
+  return {h:`<b>Ready${who()}.</b> Send me your Konkomba sentence. I will check every word against what Nignantoni taught me and correct you gently.`,
+   s:"Ready. Send me your Konkomba sentence.",chips:["Adoon","Ani Litunl","Ncha sikuul a"]};}
+ if(state.awaitingCorrection){state.awaitingCorrection=false;
+  if(byNorm(q,"li").length)return {h:`<b>Correct${who()}!</b> <b>${esc(raw)}</b> <span class="gloss">— ${esc(byNorm(q,"li")[0].entry[1])}. No correction needed.</span>`,
+   s:raw,chips:["Correct me","Quiz me","Teach me step by step"]};
+  const c=correction(raw);
+  if(c)return replyCore(raw);
+  return {h:`I cannot check that yet — it is <b>not in my taught words</b>, and I will not invent Likpakpaln.\n<span class="gloss">If you know the word, teach me like this: teach: your word = English meaning</span>`,
+   s:"That has not been taught yet.",chips:["Teach me step by step","Quiz me"]};}
+ // name memory
+ m=raw.match(/^(?:my name is|i am called|call me|mayinbil nsen|bi yin mi kee)\s+(.+)$/i);
+ if(m&&!state.awaitingName){const name=m[1].trim().replace(/[.!,]+$/,"").slice(0,30);
+  if(name){state.name=name;
+   return say("Ani Nsen, "+name+"!","Welcome, "+name+"! I will remember your name in this chat.",
+    `<b>Ni bi men, ${esc(name)}?</b> <span class="gloss">How are you?</span>`,["Lafe bi","Ngen jo mi","Teach me step by step"]);}}
+ if(/^(what is my name|do you remember me|do you know my name|who am i)$/.test(q)){
+  if(state.name)return {h:`<b>${esc(state.name)}</b>. <span class="gloss">In Likpakpaln: Mayinbil nsen ${esc(state.name)} — my name is ${esc(state.name)}.</span>\n<b>Ni bi men, ${esc(state.name)}?</b>`,
+   s:"Mayinbil nsen "+state.name,chips:["Lafe bi","Quiz me"]};
+  state.awaitingName=true;
+  return {h:`You have not told me yet. <b>Bi yin si mein?</b> <span class="gloss">What is your name?</span>`,
+   s:"Bi yin si mein?",chips:["My name is Nathaniel"]};}
+ // identity / help
+ if(/^(who are you|what are you|what can you do|help|what do you do)$/.test(q)){
+  return {h:`I am the <b>Konkomba AI Tutor</b> — a working AI that chats in Likpakpaln and English, remembers you in this chat, corrects your Konkomba gently, teaches step by step and quizzes you.\n<span class="gloss">My words come from native speaker Nignantoni Nathaniel Ntefuni, plus Bible words marked Bible. I never invent Likpakpaln. Try: “Quiz me”, “Correct me”, or “Teach me step by step”.</span>`,
+   s:"I am the Konkomba AI Tutor.",chips:["Quiz me","Correct me","Teach me step by step","Adoon"]};}
+ // quiz / lesson intents
+ if(/^(quiz me|test me|quiz|ask me a question)$/.test(q))return quizAsk();
+ if(/^(next|continue|next word)$/.test(q)&&state.lesson)return lessonStep();
+ if(/teach me step by step|step by step|start a lesson|lesson/.test(q)){
+  let cat="Greetings";
+  if(/famil/.test(q))cat="Family";else if(/number|count/.test(q))cat="Numbers";
+  else if(/school/.test(q))cat="School";else if(/bible/.test(q))cat="Bible";
+  else if(/sentence/.test(q))cat="Sentences";
+  state.lesson={cat,idx:0};return lessonStep();}
+ // feelings
+ if(/^(i am happy|i feel happy|i am sad|i feel sad|i am tired|i am hungry|i am sick|i feel sick|i am not fine|not fine)$/.test(q)){
+  const tired=/tired/.test(q);
+  return {h:`I hear you${who()}. ${tired?"<b>Ngen jo mi</b> <span class=\"gloss\">— I am feeling sleepy. Rest is good.</span>":""}<span class="gloss">Nignantoni has not taught me that feeling word yet, so I will not invent it. What I can say truly is:</span>\n<b>Uwumbor bin.</b> <span class="gloss">God has blessed.</span>\n<b>A puaa?</b> <span class="gloss">Are you okay?</span>`,
+   s:"Uwumbor bin. A puaa?",chips:["Lafe bi","Ngen jo mi","Ani Litunl"]};}
+ // counting / topics
+ m=q.match(/count (?:to )?(10|20)/);
+ if(m){const n=+m[1];const list=D.filter(e=>e[2]==="Numbers"&&+e[1]<=n);
+  return {h:`<b>Counting to ${n}</b>\n`+list.map(e=>`${e[1]} — <b>${esc(firstVar(e[0]))}</b>`).join("\n")+`\n<span class="gloss">Now you try. Tap Quiz me and I will test you.</span>`,
+   s:"nbaa, nle, ntaa",chips:["Quiz me","Teach me numbers"]};}
+ if(/who is jesus|tell me about jesus/.test(q))
+  return {h:`<b>Yesu</b> <span class="gloss">— Jesus · Bible.</span>\n<b>Yesu a marwin</b> <span class="gloss">— Merry Christmas (taught by Nignantoni).</span>\n<span class="gloss">Shall I teach you Bible words step by step?</span>`,
+   s:"Yesu",chips:["Teach me Bible step by step","Yesu a marwin","Quiz me"]};
+ if(/who is god|tell me about god/.test(q))
+  return {h:`<b>Uwumbor</b> <span class="gloss">— God (taught). Bible spelling: Uwumbɔr.</span>\n<b>Uwumbor nbin abu</b> <span class="gloss">— God bless you.</span>\n<b>Tite Uwumbɔr</b> <span class="gloss">— Our Father · Bible.</span>`,
+   s:"Uwumbor",chips:["Uwumbor bin","Teach me Bible step by step"]};
+ // varied personalised greeting
+ if(/^(hi|hello|hey|adoon|ndoo pua|ani nwiin|kijook pua|ani kijook|good morning|good afternoon|good evening)$/.test(q)){
+  const core=replyCore(raw);
+  if(core&&state.name){core.h=core.h.replace("!"," , "+esc(state.name)+"!").replace(" ,",",");}
+  if(core&&state.turns>2){const f=followUp();core.h+="\n"+f.extra;core.chips=f.chips;}
+  return core;}
+ // core engine for everything else
+ const r=replyCore(raw);
+ if(!r)return r;
+ // unknown: offer to learn the word from the user
+ if(r.h.includes("not been taught yet")){
+  r.h+=`\n<span class="gloss">Know this word? Teach me and I will remember it on this device. Type: teach: Likpakpaln word = English meaning</span>`;
+  return r;}
+ // natural follow-up every few turns, personalised when name known
+ if(state.turns%3===0&&!/Quiz|Step \d/.test(r.h)){
+  const f=followUp();r.h+="\n"+f.extra;if(f.chips&&f.chips.length)r.chips=f.chips;}
+ return r;
+}
+
+// ---------- voice helpers (pure, unit-tested) ----------
+function cleanSpeechText(t){return String(t||"").replace(/<[^>]*>/g," ")
+ .replace(/\s+/g," ").trim();}
+function pickVoice(voices){
+ if(!voices||!voices.length)return null;
+ const prefs=["en-gh","en-gb","en-us","en-ng","en"];
+ for(const pref of prefs){
+  const v=voices.find(v=>String(v.lang||"").toLowerCase().replace("_","-")===pref)
+       ||voices.find(v=>String(v.lang||"").toLowerCase().replace("_","-").startsWith(pref+"-"));
+  if(v)return v;}
+ return voices.find(v=>v.default)||voices[0];}
+function voiceErrorMessage(code){
+ const m={
+  "not-allowed":"Microphone blocked. Tap Allow when Chrome asks. If no question appears, open this page in Chrome (not inside another app), tap the lock or tune icon beside the address, set Microphone to Allow, then tap the microphone again.",
+  "service-not-allowed":"Microphone blocked by the browser. Open this page in Chrome, allow Microphone in site settings, then tap the microphone again.",
+  "audio-capture":"No microphone was found or it is busy. Close other apps using the microphone, then try again.",
+  "no-speech":"I did not hear anything. Tap the microphone and speak close to the phone.",
+  "network":"Voice needs internet in Chrome and the speech service could not be reached. Check your connection, or type instead.",
+  "language-not-supported":"That voice language is not supported on this phone. Trying another English voice.",
+  "aborted":"Listening stopped. Tap the microphone to try again.",
+  "unsupported":"Voice input is not supported in this browser. Open this page in Chrome on Android and allow the microphone. Typing works fully here.",
+  "insecure":"Voice needs a secure page (https). Open the https link in Chrome, allow the microphone, then try again."};
+ return m[code]||"Voice input stopped ("+code+"). Tap the microphone to try again, or type instead.";}
+// ---------- browser UI ----------
+if(typeof document!=="undefined"){
+ let voiceOn=true;
+ // theme: light / dark / auto, persisted, auto follows device
+ const themeMQ=window.matchMedia("(prefers-color-scheme: dark)");
+ function applyTheme(choice,persist){
+  if(choice!=="light"&&choice!=="dark"&&choice!=="auto")choice="auto";
+  const dark=choice==="dark"||(choice==="auto"&&themeMQ.matches);
+  document.documentElement.dataset.theme=choice;
+  document.documentElement.dataset.effective=dark?"dark":"light";
+  const meta=document.getElementById("themeColor");
+  if(meta)meta.setAttribute("content",dark?"#000000":"#ffffff");
+  document.querySelectorAll("[data-theme-choice]").forEach(b=>{
+   const on=b.dataset.themeChoice===choice;
+   b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);});
+  if(persist){try{localStorage.setItem("konkomba-tutor-theme",choice);}catch(e){}}
+ }
+ let savedTheme="auto";
+ try{savedTheme=localStorage.getItem("konkomba-tutor-theme")||"auto";}catch(e){}
+ applyTheme(savedTheme,false);
+ document.querySelectorAll("[data-theme-choice]").forEach(b=>
+  b.onclick=()=>applyTheme(b.dataset.themeChoice,true));
+ const onSystemTheme=()=>{if(document.documentElement.dataset.theme==="auto")applyTheme("auto",false);};
+ if(themeMQ.addEventListener)themeMQ.addEventListener("change",onSystemTheme);
+ else if(themeMQ.addListener)themeMQ.addListener(onSystemTheme);
+ const $=id=>document.getElementById(id),thread=$("thread"),scroll=$("scroll");
+ // --- voice output (text-to-speech), hardened for Android Chrome ---
+ const synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+ let chosenVoice=null,ttsUnlocked=false,speakToken=0,activeSpeakBtn=null;
+ function setVoiceStatus(msg,isError){
+  const el=$("voiceStatus");if(!el)return;
+  el.textContent=msg||"";el.classList.toggle("show",!!msg);
+  el.classList.toggle("error",!!isError);}
+ function loadVoices(){if(!synth)return;
+  try{chosenVoice=pickVoice(synth.getVoices());}catch(e){}}
+ if(synth){loadVoices();
+  if(typeof synth.addEventListener==="function")synth.addEventListener("voiceschanged",loadVoices);
+  else synth.onvoiceschanged=loadVoices;}
+ // Android Chrome only allows speech after a real tap. Prime it inside tap handlers.
+ function unlockTTS(prime){if(!synth||ttsUnlocked)return;ttsUnlocked=true;loadVoices();
+  try{synth.resume();
+   if(prime!==false){const u=new SpeechSynthesisUtterance(" ");u.volume=0;u.rate=1;
+    synth.speak(u);}}catch(e){}}
+ document.addEventListener("pointerdown",unlockTTS,{once:true});
+ function resetSpeakBtn(){if(activeSpeakBtn){activeSpeakBtn.classList.remove("speaking");
+   activeSpeakBtn.textContent="Listen";activeSpeakBtn=null;}}
+ function speak(text,opts){
+  opts=opts||{};const clean=cleanSpeechText(text);if(!clean)return;
+  if(!synth){setVoiceStatus("Voice output is not supported in this browser. Open this page in Chrome on Android to hear replies.",true);return;}
+  if(!voiceOn&&!opts.force){setVoiceStatus("Voice is off. Tap Voice on at the top, or tap Listen on a reply.");return;}
+  unlockTTS(false);loadVoices();
+  const token=++speakToken;
+  const start=()=>{if(token!==speakToken)return;
+   try{synth.resume();}catch(e){}
+   const u=new SpeechSynthesisUtterance(clean);
+   if(chosenVoice){u.voice=chosenVoice;u.lang=chosenVoice.lang||"en-US";}
+   else u.lang="en-US"; // en-GH/en-GB voices are often missing on Android; en-US is safest
+   u.rate=0.92;u.pitch=1;u.volume=1;
+   u.onstart=()=>{if(token!==speakToken)return;
+    setVoiceStatus("Speaking: "+clean);
+    if(opts.button){resetSpeakBtn();activeSpeakBtn=opts.button;
+     opts.button.classList.add("speaking");opts.button.textContent="Speaking";}};
+   u.onend=()=>{if(token!==speakToken)return;resetSpeakBtn();
+    setVoiceStatus("Tap the microphone to talk, or tap Listen to hear a reply again.");};
+   u.onerror=e=>{if(token!==speakToken)return;resetSpeakBtn();
+    const code=(e&&e.error)||"unknown";
+    if(code==="canceled"||code==="interrupted")return;
+    setVoiceStatus("Voice could not play ("+code+"). Check the phone volume, tap Listen again, or open this page in Chrome.",true);};
+   try{synth.speak(u);}catch(e){
+    setVoiceStatus("Voice could not play. Tap Listen again, or open this page in Chrome.",true);}};
+  // Android bug: cancel() and speak() in the same tick can silence the new utterance.
+  if(synth.speaking||synth.pending){try{synth.cancel();}catch(e){}
+   setTimeout(start,120);}
+  else start();}
+ function addRow(html,who,speakText,chips){
+  const r=document.createElement("div");r.className="row "+who;
+  r.innerHTML=`<div class="av ${who}">${who==="ai"?"K":"You".slice(0,1)}</div>`;
+  const b=document.createElement("div");b.className="bubble";b.innerHTML=html;
+  if(who==="ai"&&speakText){const btn=document.createElement("button");btn.className="speak";btn.textContent="Listen";
+   btn.onclick=()=>speak(speakText,{force:true,button:btn});
+   b.appendChild(document.createElement("br"));b.appendChild(btn);}
+  if(chips&&chips.length){const c=document.createElement("div");c.className="chips";
+   chips.forEach(t=>{const ch=document.createElement("button");ch.className="chip";ch.textContent=t;
+    ch.onclick=()=>send(t);c.appendChild(ch);});b.appendChild(c);}
+  r.appendChild(b);thread.appendChild(r);scroll.scrollTop=scroll.scrollHeight;return r;}
+ function hero(){
+  const h=document.createElement("div");h.className="hero";h.id="hero";
+  h.innerHTML=`<div class="eyebrow">Likpakpaln / English</div><h2>How can I help you learn Konkomba?</h2>
+  <p>Talk in Konkomba (Likpakpaln) or English. I understand both. Make a small mistake in Konkomba and I will correct it gently. I use only words Nignantoni taught me, plus Bible words marked as Bible.</p>`;
+  const cards=document.createElement("div");cards.className="cards";
+  [["Adoon","Say good morning in Konkomba"],["Adon","Try a mistake, see the correction"],
+   ["My name is Nathaniel","I will remember your name"],["Quiz me","Test yourself in chat"],
+   ["Teach me step by step","One word at a time"],["Correct me","Send Konkomba, I check it"]]
+   .forEach(([t,d])=>{const b=document.createElement("button");b.className="cardbtn";
+    b.innerHTML=`<b>${esc(t)}</b><span>${esc(d)}</span>`;b.onclick=()=>send(t);cards.appendChild(b);});
+  h.appendChild(cards);thread.appendChild(h);}
+ function addHistory(t){const h=$("history");if(!h)return;
+  const b=document.createElement("button");b.textContent=t;b.title=t;b.onclick=()=>send(t);
+  h.prepend(b);while(h.children.length>20)h.lastChild.remove();}
+ function send(text){
+  unlockTTS();
+  const v=(text??$("input").value).trim();if(!v)return;
+  const heroEl=$("hero");if(heroEl)heroEl.remove();
+  addRow(esc(v),"me");addHistory(v);$("input").value="";$("input").style.height="auto";
+  const t=document.createElement("div");t.className="typing";t.textContent="Konkomba AI Tutor is thinking…";
+  thread.appendChild(t);scroll.scrollTop=scroll.scrollHeight;
+  setTimeout(()=>{t.remove();const r=reply(v);if(r){addRow(r.h,"ai",r.s,r.chips);speak(r.s);}},350);}
+ $("form").onsubmit=e=>{e.preventDefault();send();};
+ $("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+ $("input").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(120,e.target.scrollHeight)+"px";});
+ $("newChat").onclick=()=>{thread.innerHTML="";state={awaitingName:false,lastCat:null,name:null,turns:0,lesson:null,quiz:null,awaitingCorrection:false,score:0,asked:0};hero();
+  addRow("Ani Nsen — <b>Welcome!</b> New chat. Talk to me in Konkomba or English.","ai","Ani Nsen. Welcome!",CH.greet);};
+ $("voiceOut").onclick=()=>{voiceOn=!voiceOn;
+  $("voiceOut").textContent=voiceOn?"Voice on":"Voice off";
+  $("voiceOut").classList.toggle("on",voiceOn);$("voiceOut").setAttribute("aria-pressed",voiceOn);
+  if(voiceOn){unlockTTS();speak("Voice on. Ani Nsen.",{force:true});}
+  else{speakToken++;if(synth)try{synth.cancel();}catch(e){}
+   resetSpeakBtn();setVoiceStatus("Voice off. Tap Listen on any reply to hear only that reply.");}};
+ // tabs
+ function setView(v){document.querySelectorAll(".view").forEach(s=>s.classList.toggle("on",s.id==="view-"+v));
+  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===v));}
+ document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+ // --- voice input (speech recognition), hardened for Android Chrome ---
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ const REC_LANGS=["en-GH","en-US","en-GB"]; // Ghana English first, safe fallbacks after
+ let rec=null,listening=false,recLangIdx=0,heardFinal=false,recErrored=false;
+ function setListening(on){
+  listening=on;const mic=$("mic");
+  mic.classList.toggle("listening",on);
+  mic.setAttribute("aria-pressed",on);
+  mic.setAttribute("aria-label",on?"Listening. Tap to stop":"Tap to talk");
+  mic.title=on?"Listening. Tap to stop":"Tap to talk";
+  $("input").placeholder=on?"Listening. Speak now":"Message in Konkomba or English";}
+ function startRecognition(){
+  unlockTTS();
+  if(!SR){setVoiceStatus(voiceErrorMessage("unsupported"),true);return;}
+  if(!window.isSecureContext){setVoiceStatus(voiceErrorMessage("insecure"),true);return;}
+  if(listening){try{rec&&rec.stop();}catch(e){}return;}
+  heardFinal=false;recErrored=false;
+  // Fresh recognizer every tap: reusing one after error/end breaks on Android.
+  rec=new SR();const myRec=rec;
+  rec.lang=REC_LANGS[Math.min(recLangIdx,REC_LANGS.length-1)];
+  rec.continuous=false;rec.interimResults=true;rec.maxAlternatives=3;
+  rec.onstart=()=>{setListening(true);
+   setVoiceStatus("Listening. Speak in Konkomba or English. Tap the microphone again to stop.");};
+  rec.onresult=e=>{
+   let interim="",finalText="";
+   for(let i=e.resultIndex;i<e.results.length;i++){
+    const r=e.results[i],t=r[0]&&r[0].transcript?r[0].transcript.trim():"";
+    if(!t)continue;
+    if(r.isFinal)finalText+=t+" ";else interim+=t+" ";}
+   const shown=(finalText||interim).trim();
+   if(shown){$("input").value=shown;
+    setVoiceStatus(finalText?("Heard: "+shown):("Hearing: "+shown));}
+   if(finalText.trim()){heardFinal=true;
+    const text=finalText.trim();
+    setTimeout(()=>{if($("input").value.trim()===text)send(text);},150);}};
+  rec.onerror=e=>{
+   const code=(e&&e.error)||"unknown";recErrored=true;
+   if(code==="language-not-supported"&&recLangIdx<REC_LANGS.length-1){
+    recLangIdx++;setVoiceStatus(voiceErrorMessage(code));
+    setTimeout(()=>{if(!listening)startRecognition();},250);return;}
+   if(code==="aborted"&&heardFinal)return;
+   setVoiceStatus(voiceErrorMessage(code),true);};
+  rec.onend=()=>{if(rec!==myRec)return;const wasListening=listening;setListening(false);rec=null;
+   if(wasListening&&!heardFinal&&!recErrored)
+    setVoiceStatus("I did not hear anything. Tap the microphone and speak close to the phone.",true);};
+  try{rec.start();}
+  catch(e){setListening(false);
+   setVoiceStatus("Voice could not start. Wait a moment, then tap the microphone again. If it keeps failing, open this page in Chrome and allow the microphone.",true);}}
+ $("mic").onclick=startRecognition;
+ if(!SR)$("voiceNote").textContent="Tap the microphone for voice help. Voice input needs Chrome on Android; typing works fully here. Tap Listen to hear replies.";
+ // dictionary
+ const cats=["All",...new Set(D.map(e=>e[2]))];let cat="All";
+ cats.forEach(c=>{const b=document.createElement("button");b.className="pill"+(c==="All"?" on":"");b.textContent=c;
+  b.onclick=()=>{cat=c;[...$("cats").children].forEach(x=>x.classList.toggle("on",x.textContent===c));renderGrid();};
+  $("cats").appendChild(b);});
+ function renderGrid(){const q=norm($("search").value);$("grid").innerHTML="";
+  D.filter(e=>(cat==="All"||e[2]===cat)&&(!q||norm(e[0]).includes(q)||norm(e[1]).includes(q)))
+   .forEach(e=>{const t=document.createElement("button");t.className="tile";
+    t.innerHTML=`<b>${esc(e[0])}</b><span>${esc(e[1])}${badge(e)}</span>`;
+    t.onclick=()=>{setView("chat");send(firstVar(e[0]));};$("grid").appendChild(t);});}
+ $("search").oninput=renderGrid;renderGrid();
+ // flashcards + quiz
+ let fc=D[Math.floor(Math.random()*D.length)];
+ const showFc=()=>{$("fcCat").textContent=fc[2]+badge(fc);$("fcWord").textContent=fc[0];$("fcMean").textContent="Select Reveal";};
+ $("reveal").onclick=()=>$("fcMean").textContent=fc[1]+(fc[3]?" — "+fc[3]:"");
+ $("next").onclick=()=>{fc=D[Math.floor(Math.random()*D.length)];showFc();};
+ $("fcSpeak").onclick=()=>speak(firstVar(fc[0]),{force:true});showFc();
+ let score=0,total=0,answer="";
+ function quiz(){const e=D[Math.floor(Math.random()*D.length)];answer=e[1];
+  $("qWord").textContent="What does “"+e[0]+"” mean?";$("qOpts").innerHTML="";
+  const opts=[e[1]];while(opts.length<3){const o=D[Math.floor(Math.random()*D.length)][1];if(!opts.includes(o))opts.push(o);}
+  opts.sort(()=>Math.random()-.5).forEach(o=>{const b=document.createElement("button");b.className="pill";b.textContent=o;
+   b.onclick=()=>{total++;if(o===answer){score++;b.classList.add("on");}
+    $("qScore").textContent=`Score ${score}/${total}. Correct: ${answer}`;};$("qOpts").appendChild(b);});}
+ $("qNext").onclick=quiz;quiz();
+ hero();
+ addRow("Ani Nsen — <b>Welcome!</b> I am the Konkomba AI Tutor. Talk to me in Konkomba or English, type or use voice input. If your Konkomba spelling is slightly wrong, I will correct you gently.","ai","Ani Nsen. Welcome!",CH.greet);
+}
+if(typeof module!=="undefined")module.exports={reply,correction,findEntries,closestLi,D,cleanSpeechText,pickVoice,voiceErrorMessage,state:()=>state};
+
+</script>
+</body></html>
